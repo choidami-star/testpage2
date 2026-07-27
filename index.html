@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안내서비스 찾기</title>
+<link rel="stylesheet" as="style" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root{
+    --ink:#16233d;
+    --paper:#f4f6f4;
+    --panel:#ffffff;
+    --line:#dbe1de;
+    --line-soft:#e9ede9;
+    --brand:#1f5c4f;
+    --brand-ink:#0e332b;
+    --ok:#1f5c4f;
+    --no:#a4462c;
+    --muted:#5b6a63;
+    --focus:#1c6ee0;
+
+    --cat-민원:#3a6ea5;
+    --cat-복지:#1f8a70;
+    --cat-세금:#b07a1c;
+    --cat-교통:#6b5cc4;
+    --cat-재난:#c0392b;
+    --cat-일자리:#2c7a7b;
+    --cat-교육:#8a4fae;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  a{color:inherit;}
+
+  .skip{position:absolute;left:-999px;}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:linear-gradient(180deg,var(--brand-ink) 0%, var(--brand) 100%);
+    color:#eef5f2;
+    padding:28px 20px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:220px; height:220px;
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:50%;
+  }
+  header.top::before{
+    content:"";
+    position:absolute;
+    right:20px; bottom:-90px;
+    width:180px; height:180px;
+    border:1px solid rgba(255,255,255,0.10);
+    border-radius:50%;
+  }
+  .eyebrow{
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#a9d6c8;
+    font-weight:600;
+    margin:0 0 10px;
+  }
+  h1{
+    margin:0 0 6px;
+    font-size:clamp(24px,5vw,32px);
+    font-weight:800;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    margin:0;
+    color:#cfe4dc;
+    font-size:14.5px;
+    max-width:46ch;
+    line-height:1.5;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    max-width:960px;
+    margin:-24px auto 0;
+    padding:0 20px;
+    position:relative;
+    z-index:2;
+  }
+  .search-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:0 10px 30px -18px rgba(14,51,43,0.35);
+  }
+  .search-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:10px 14px;
+    background:var(--paper);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-row:focus-within{
+    border-color:var(--focus);
+    box-shadow:0 0 0 3px rgba(28,110,224,0.14);
+  }
+  .search-row svg{flex:none; color:var(--muted);}
+  #search{
+    border:0;
+    outline:0;
+    background:transparent;
+    width:100%;
+    font-size:15.5px;
+    font-family:inherit;
+    color:var(--ink);
+  }
+  #search::placeholder{color:#93a19a;}
+  #clearSearch{
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:13px;
+    padding:4px 6px;
+    display:none;
+    font-family:inherit;
+  }
+  #clearSearch.show{display:inline-block;}
+
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:14px;
+  }
+  .chip{
+    appearance:none;
+    border:1.5px solid var(--line);
+    background:var(--panel);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    padding:7px 13px;
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    transition:all .15s ease;
+    line-height:1.4;
+  }
+  .chip .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--muted);
+    flex:none;
+  }
+  .chip:hover{border-color:var(--brand);}
+  .chip[aria-pressed="true"]{
+    background:var(--brand-ink);
+    border-color:var(--brand-ink);
+    color:#fff;
+  }
+  .chip[aria-pressed="true"] .dot{background:#fff;}
+  .chip:focus-visible,button:focus-visible,#search:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  /* ---------- Result meta ---------- */
+  .meta-row{
+    max-width:960px;
+    margin:18px auto 0;
+    padding:0 20px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .count{
+    font-size:14px;
+    color:var(--muted);
+  }
+  .count b{
+    color:var(--brand-ink);
+    font-size:17px;
+    font-weight:800;
+  }
+  .count .total{color:#8b978f;}
+
+  /* ---------- List ---------- */
+  main{
+    max-width:960px;
+    margin:0 auto;
+    padding:12px 20px 60px;
+  }
+  #list{
+    list-style:none;
+    margin:14px 0 0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:5px solid var(--muted);
+    border-radius:10px;
+    padding:14px 16px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:6px 16px;
+    align-items:center;
+  }
+  .card .name{
+    font-size:15.5px;
+    font-weight:700;
+    color:var(--ink);
+    grid-column:1;
+  }
+  .card .badge-cat{
+    grid-column:2;
+    grid-row:1;
+    font-size:11.5px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    color:#fff;
+    white-space:nowrap;
+    justify-self:end;
+  }
+  .card .meta{
+    grid-column:1/-1;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 18px;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .card .meta span{display:inline-flex; align-items:center; gap:5px;}
+  .card .meta .label{color:#8b978f;}
+  .online-ok{color:var(--ok); font-weight:700;}
+  .online-no{color:var(--no); font-weight:700;}
+  .tel{
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+    color:var(--brand-ink);
+  }
+
+  /* category left-border + badge colors */
+  .card[data-cat="민원"]{border-left-color:var(--cat-민원);}
+  .card[data-cat="복지"]{border-left-color:var(--cat-복지);}
+  .card[data-cat="세금"]{border-left-color:var(--cat-세금);}
+  .card[data-cat="교통"]{border-left-color:var(--cat-교통);}
+  .card[data-cat="재난"]{border-left-color:var(--cat-재난);}
+  .card[data-cat="일자리"]{border-left-color:var(--cat-일자리);}
+  .card[data-cat="교육"]{border-left-color:var(--cat-교육);}
+  .badge-cat[data-cat="민원"]{background:var(--cat-민원);}
+  .badge-cat[data-cat="복지"]{background:var(--cat-복지);}
+  .badge-cat[data-cat="세금"]{background:var(--cat-세금);}
+  .badge-cat[data-cat="교통"]{background:var(--cat-교통);}
+  .badge-cat[data-cat="재난"]{background:var(--cat-재난);}
+  .badge-cat[data-cat="일자리"]{background:var(--cat-일자리);}
+  .badge-cat[data-cat="교육"]{background:var(--cat-교육);}
+  .chip[data-cat="민원"] .dot{background:var(--cat-민원);}
+  .chip[data-cat="복지"] .dot{background:var(--cat-복지);}
+  .chip[data-cat="세금"] .dot{background:var(--cat-세금);}
+  .chip[data-cat="교통"] .dot{background:var(--cat-교통);}
+  .chip[data-cat="재난"] .dot{background:var(--cat-재난);}
+  .chip[data-cat="일자리"] .dot{background:var(--cat-일자리);}
+  .chip[data-cat="교육"] .dot{background:var(--cat-교육);}
+
+  /* empty state */
+  .empty{
+    text-align:center;
+    padding:56px 20px;
+    color:var(--muted);
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    margin-top:14px;
+  }
+  .empty strong{display:block; color:var(--ink); font-size:15.5px; margin-bottom:6px;}
+  .empty button{
+    margin-top:14px;
+    border:1.5px solid var(--brand);
+    background:#fff;
+    color:var(--brand-ink);
+    font-weight:700;
+    font-family:inherit;
+    padding:8px 16px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+
+  footer{
+    text-align:center;
+    color:#93a19a;
+    font-size:12px;
+    padding:0 20px 40px;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:520px){
+    header.top{padding:22px 16px 34px;}
+    .controls{margin-top:-20px; padding:0 14px;}
+    main{padding:10px 14px 50px;}
+    .meta-row{padding:0 14px;}
+    .card{padding:13px 14px;}
+    .card .name{font-size:14.5px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="eyebrow">공공 안내서비스</p>
+  <h1>무엇을 도와드릴까요?</h1>
+  <p class="sub">전화·온라인으로 상담받을 수 있는 24개 안내서비스를 검색하고 분야별로 살펴보세요.</p>
+</header>
+
+<div class="controls">
+  <div class="search-card">
+    <label class="skip" for="search">서비스명 검색</label>
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input id="search" type="text" placeholder="서비스명으로 검색 (예: 전입신고, 재난지원금)" autocomplete="off">
+      <button id="clearSearch" type="button" aria-label="검색어 지우기">지우기</button>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="안내분야 필터"></div>
+  </div>
+</div>
+
+<div class="meta-row">
+  <p class="count" id="count" aria-live="polite"></p>
+</div>
+
+<main>
+  <ul id="list"></ul>
+  <div class="empty" id="empty" hidden>
+    <strong>일치하는 서비스가 없어요</strong>
+    검색어나 필터를 조정해보세요.
+    <br>
+    <button id="resetBtn" type="button">전체 보기로 초기화</button>
+  </div>
+</main>
+
+<footer>총 24건의 안내서비스 정보를 담고 있습니다.</footer>
+
+<script>
+const DATA = [
+  {"서비스ID":"A001","서비스명":"주민등록 발급 안내","안내분야":"민원","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1374"},
+  {"서비스ID":"A002","서비스명":"전입신고 안내","안내분야":"민원","소관기관":"보건복지부","온라인안내":"가능","콜센터":"1352"},
+  {"서비스ID":"A003","서비스명":"인감증명 안내","안내분야":"민원","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1313"},
+  {"서비스ID":"A004","서비스명":"민원접수 안내","안내분야":"민원","소관기관":"교육부","온라인안내":"가능","콜센터":"1341"},
+  {"서비스ID":"A005","서비스명":"정부24 이용 안내","안내분야":"민원","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1356"},
+  {"서비스ID":"A006","서비스명":"기초연금 안내","안내분야":"복지","소관기관":"행정안전부","온라인안내":"불가","콜센터":"1386"},
+  {"서비스ID":"A007","서비스명":"복지급여 안내","안내분야":"복지","소관기관":"고용노동부","온라인안내":"가능","콜센터":"1319"},
+  {"서비스ID":"A008","서비스명":"장애인지원 안내","안내분야":"복지","소관기관":"보건복지부","온라인안내":"가능","콜센터":"1337"},
+  {"서비스ID":"A009","서비스명":"아동수당 안내","안내분야":"복지","소관기관":"지자체","온라인안내":"가능","콜센터":"1326"},
+  {"서비스ID":"A010","서비스명":"지방세 납부 안내","안내분야":"세금","소관기관":"보건복지부","온라인안내":"가능","콜센터":"1357"},
+  {"서비스ID":"A011","서비스명":"취득세 안내","안내분야":"세금","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1341"},
+  {"서비스ID":"A012","서비스명":"재산세 안내","안내분야":"세금","소관기관":"지자체","온라인안내":"가능","콜센터":"1317"},
+  {"서비스ID":"A013","서비스명":"자동차등록 안내","안내분야":"교통","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1399"},
+  {"서비스ID":"A014","서비스명":"운전면허 안내","안내분야":"교통","소관기관":"보건복지부","온라인안내":"불가","콜센터":"1357"},
+  {"서비스ID":"A015","서비스명":"주정차단속 안내","안내분야":"교통","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1367"},
+  {"서비스ID":"A016","서비스명":"재난지원금 안내","안내분야":"재난","소관기관":"행정안전부","온라인안내":"불가","콜센터":"1356"},
+  {"서비스ID":"A017","서비스명":"대피소 안내","안내분야":"재난","소관기관":"국세청","온라인안내":"가능","콜센터":"1359"},
+  {"서비스ID":"A018","서비스명":"안전신고 안내","안내분야":"재난","소관기관":"국세청","온라인안내":"가능","콜센터":"1357"},
+  {"서비스ID":"A019","서비스명":"국민취업지원 안내","안내분야":"일자리","소관기관":"지자체","온라인안내":"가능","콜센터":"1386"},
+  {"서비스ID":"A020","서비스명":"구직급여 안내","안내분야":"일자리","소관기관":"국토교통부","온라인안내":"불가","콜센터":"1350"},
+  {"서비스ID":"A021","서비스명":"청년일자리 안내","안내분야":"일자리","소관기관":"지자체","온라인안내":"가능","콜센터":"1392"},
+  {"서비스ID":"A022","서비스명":"평생교육 안내","안내분야":"교육","소관기관":"국토교통부","온라인안내":"가능","콜센터":"1379"},
+  {"서비스ID":"A023","서비스명":"학자금 안내","안내분야":"교육","소관기관":"지자체","온라인안내":"가능","콜센터":"1324"},
+  {"서비스ID":"A024","서비스명":"교육비지원 안내","안내분야":"교육","소관기관":"행정안전부","온라인안내":"가능","콜센터":"1368"}
+];
+
+const CATS = [...new Set(DATA.map(d => d.안내분야))];
+
+const listEl = document.getElementById('list');
+const countEl = document.getElementById('count');
+const emptyEl = document.getElementById('empty');
+const searchEl = document.getElementById('search');
+const clearBtn = document.getElementById('clearSearch');
+const chipsEl = document.getElementById('chips');
+const resetBtn = document.getElementById('resetBtn');
+
+let activeCat = '전체';
+let query = '';
+
+function buildChips(){
+  const all = ['전체', ...CATS];
+  chipsEl.innerHTML = all.map(cat => {
+    const isAll = cat === '전체';
+    const dataCat = isAll ? '' : ` data-cat="${cat}"`;
+    return `<button class="chip" type="button" role="button"${dataCat} data-value="${cat}" aria-pressed="${cat==='전체'}">
+      ${isAll ? '' : '<span class="dot"></span>'}${cat}
+    </button>`;
+  }).join('');
+}
+
+function render(){
+  const q = query.trim().toLowerCase();
+  const filtered = DATA.filter(item => {
+    const matchesCat = activeCat === '전체' || item.안내분야 === activeCat;
+    const matchesQuery = !q || item.서비스명.toLowerCase().includes(q);
+    return matchesCat && matchesQuery;
+  });
+
+  countEl.innerHTML = `<b>${filtered.length}</b>건 표시 <span class="total">/ 전체 ${DATA.length}건</span>`;
+
+  if(filtered.length === 0){
+    listEl.innerHTML = '';
+    emptyEl.hidden = false;
+    return;
+  }
+  emptyEl.hidden = true;
+
+  listEl.innerHTML = filtered.map(item => {
+    const onlineOk = item.온라인안내 === '가능';
+    return `
+    <li class="card" data-cat="${item.안내분야}">
+      <span class="name">${escapeHtml(item.서비스명)}</span>
+      <span class="badge-cat" data-cat="${item.안내분야}">${item.안내분야}</span>
+      <span class="meta">
+        <span><span class="label">소관기관</span> ${escapeHtml(item.소관기관)}</span>
+        <span><span class="label">온라인안내</span> <span class="${onlineOk ? 'online-ok' : 'online-no'}">${item.온라인안내}</span></span>
+        <span><span class="label">콜센터</span> <span class="tel">${item.콜센터}</span></span>
+      </span>
+    </li>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+searchEl.addEventListener('input', e => {
+  query = e.target.value;
+  clearBtn.classList.toggle('show', query.length > 0);
+  render();
+});
+
+clearBtn.addEventListener('click', () => {
+  query = '';
+  searchEl.value = '';
+  clearBtn.classList.remove('show');
+  searchEl.focus();
+  render();
+});
+
+chipsEl.addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if(!btn) return;
+  activeCat = btn.dataset.value;
+  [...chipsEl.children].forEach(c => c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'));
+  render();
+});
+
+resetBtn.addEventListener('click', () => {
+  query = '';
+  searchEl.value = '';
+  clearBtn.classList.remove('show');
+  activeCat = '전체';
+  [...chipsEl.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.value === '전체' ? 'true' : 'false'));
+  render();
+});
+
+buildChips();
+render();
+</script>
+</body>
+</html>
